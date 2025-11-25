@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "InsurTech360",
+    "slug": "insurtech360",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "insurtech360",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.insurtech360.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow InsurTech360 to use your camera to capture vehicle damage for claims",
+        "NSMicrophoneUsageDescription": "Allow InsurTech360 to record video for damage assessment",
+        "NSPhotoLibraryUsageDescription": "Allow InsurTech360 to access your photos to upload damage evidence",
+        "NSLocationWhenInUseUsageDescription": "Allow InsurTech360 to access your location for claim verification",
+        "NSHealthShareUsageDescription": "Allow InsurTech360 to read your health data to calculate your Life Score",
+        "NSMotionUsageDescription": "Allow InsurTech360 to access your activity data for health tracking"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.insurtech360.app",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACTIVITY_RECOGNITION",
+        "BODY_SENSORS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow InsurTech360 to access your camera for damage assessment"
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow InsurTech360 to access your photos",
+          "savePhotosPermission": "Allow InsurTech360 to save photos"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow InsurTech360 to use your location for claims verification"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "your-project-id"
+      }
+    }
+  }
+}

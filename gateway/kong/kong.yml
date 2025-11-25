@@ -1,0 +1,201 @@
+_format_version: "3.0"
+
+# ============================================
+# SERVICES
+# ============================================
+
+services:
+  - name: user-service
+    url: http://user-service:3001
+    protocol: http
+    connect_timeout: 60000
+    write_timeout: 60000
+    read_timeout: 60000
+    retries: 5
+    
+  - name: claims-ai-service
+    url: http://claims-ai-service:8001
+    protocol: http
+    connect_timeout: 120000
+    write_timeout: 120000
+    read_timeout: 120000
+    retries: 3
+    
+  - name: life-policy-service
+    url: http://life-policy-service:3002
+    protocol: http
+    connect_timeout: 60000
+    write_timeout: 60000
+    read_timeout: 60000
+    retries: 5
+    
+  - name: property-iot-service
+    url: http://property-iot-service:8080
+    protocol: http
+    connect_timeout: 60000
+    write_timeout: 60000
+    read_timeout: 60000
+    retries: 5
+    
+  - name: notification-service
+    url: http://notification-service:3003
+    protocol: http
+    connect_timeout: 30000
+    write_timeout: 30000
+    read_timeout: 30000
+    retries: 3
+
+# ============================================
+# ROUTES
+# ============================================
+
+routes:
+  # Auth & Users
+  - name: auth-route
+    service: user-service
+    paths:
+      - /api/auth
+    strip_path: false
+    preserve_host: true
+    
+  - name: users-route
+    service: user-service
+    paths:
+      - /api/users
+    strip_path: false
+    preserve_host: true
+  
+  # Claims
+  - name: claims-route
+    service: claims-ai-service
+    paths:
+      - /api/claims
+    strip_path: false
+    preserve_host: true
+    
+  - name: damage-analysis-route
+    service: claims-ai-service
+    paths:
+      - /api/analysis
+      - /api/damage
+    strip_path: false
+    preserve_host: true
+  
+  # Life Policy
+  - name: life-policy-route
+    service: life-policy-service
+    paths:
+      - /api/life
+    strip_path: false
+    preserve_host: true
+    
+  - name: wearable-route
+    service: life-policy-service
+    paths:
+      - /api/wearable
+    strip_path: false
+    preserve_host: true
+  
+  # Property IoT
+  - name: property-route
+    service: property-iot-service
+    paths:
+      - /api/property
+    strip_path: false
+    preserve_host: true
+    
+  - name: iot-route
+    service: property-iot-service
+    paths:
+      - /api/iot
+    strip_path: false
+    preserve_host: true
+  
+  # Notifications
+  - name: notifications-route
+    service: notification-service
+    paths:
+      - /api/notifications
+    strip_path: false
+    preserve_host: true
+
+# ============================================
+# PLUGINS
+# ============================================
+
+plugins:
+  # Rate Limiting
+  - name: rate-limiting
+    config:
+      minute: 100
+      hour: 5000
+      policy: local
+  
+  # CORS
+  - name: cors
+    config:
+      origins:
+        - http://localhost:3000
+        - http://localhost:19006
+        - https://insurtech360.com
+      methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Authorization
+        - Content-Type
+      exposed_headers:
+        - X-Auth-Token
+      credentials: true
+      max_age: 3600
+  
+  # Request Size Limiting
+  - name: request-size-limiting
+    config:
+      allowed_payload_size: 50
+  
+  # Request/Response Logging
+  - name: http-log
+    config:
+      http_endpoint: http://logstash:5044
+      method: POST
+      timeout: 1000
+      keepalive: 1000
+  
+  # Prometheus metrics
+  - name: prometheus
+    config:
+      per_consumer: true
+
+# ============================================
+# CONSUMERS (API Keys)
+# ============================================
+
+consumers:
+  - username: web-app
+    custom_id: web-app-001
+    
+  - username: mobile-app
+    custom_id: mobile-app-001
+    
+  - username: admin-panel
+    custom_id: admin-panel-001
+
+# ============================================
+# KEY AUTH CREDENTIALS
+# ============================================
+
+keyauth_credentials:
+  - consumer: web-app
+    key: web-app-api-key-change-in-production
+    
+  - consumer: mobile-app
+    key: mobile-app-api-key-change-in-production
+    
+  - consumer: admin-panel
+    key: admin-panel-api-key-change-in-production

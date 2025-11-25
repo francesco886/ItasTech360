@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  firstName     String
+  lastName      String
+  phone         String?
+  dateOfBirth   DateTime?
+  profileImage  String?
+  role          Role      @default(USER)
+  isVerified    Boolean   @default(false)
+  kycStatus     KYCStatus @default(PENDING)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  policies      Policy[]
+  claims        Claim[]
+  sessions      Session[]
+  
+  @@index([email])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  refreshToken String   @unique
+  deviceInfo   String?
+  ipAddress    String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([refreshToken])
+}
+
+model Policy {
+  id              String       @id @default(uuid())
+  userId          String
+  type            PolicyType
+  status          PolicyStatus @default(ACTIVE)
+  policyNumber    String       @unique
+  startDate       DateTime
+  endDate         DateTime
+  premium         Float
+  coverageAmount  Float
+  deductible      Float?
+  metadata        Json?        // Flexible field for policy-specific data
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  
+  user            User         @relation(fields: [userId], references: [id])
+  claims          Claim[]
+  
+  @@index([userId])
+  @@index([policyNumber])
+  @@index([type])
+}
+
+model Claim {
+  id              String      @id @default(uuid())
+  userId          String
+  policyId        String
+  type            ClaimType
+  status          ClaimStatus @default(PENDING)
+  claimNumber     String      @unique
+  incidentDate    DateTime
+  description     String
+  estimatedAmount Float?
+  approvedAmount  Float?
+  metadata        Json?       // Store AI analysis, images, etc.
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  user            User        @relation(fields: [userId], references: [id])
+  policy          Policy      @relation(fields: [policyId], references: [id])
+  
+  @@index([userId])
+  @@index([policyId])
+  @@index([claimNumber])
+  @@index([status])
+}
+
+enum Role {
+  USER
+  ADMIN
+  AGENT
+}
+
+enum KYCStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum PolicyType {
+  AUTO_CLAIMS
+  LIFE_DYNAMIC
+  PROPERTY_IOT
+}
+
+enum PolicyStatus {
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+  CANCELLED
+}
+
+enum ClaimType {
+  AUTO_ACCIDENT
+  AUTO_THEFT
+  PROPERTY_DAMAGE
+  PROPERTY_THEFT
+  HEALTH
+  LIFE
+}
+
+enum ClaimStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  PAID
+  CANCELLED
+}
